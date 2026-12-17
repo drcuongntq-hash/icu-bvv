@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ICU-BVV">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>window.DHST_API = "https://script.google.com/macros/s/AKfycbzXRMRIqEyXR3qeRi5WWV9mMki2LmTxATpLmx_Unlwhp83uEqEf5mZRyYe7JFrtLt3dIg/exec";</script>
+<script>window.__errs=[];window.addEventListener("error",function(e){var m=(e.message||"Lỗi")+" @"+(e.lineno||"?")+":"+(e.colno||"?");window.__errs.push(m);var el=document.getElementById("pinErr");if(el)el.textContent="Lỗi tải ứng dụng: "+window.__errs.join(" | ");});</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICU-BVV · DHST đi buồng</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f4f8;--card:#fff;--ink:#0f172a;--mute:#5b6475;--line:#d9dee7;--brand:#0b3d91;--brandbg:#0b3d91;--red:#c8102e;--redbg:#fdebee;--amb:#9a5b00;--ambbg:#fff4dc;--grn:#11734b;--grnbg:#e7f6ee;--field:#fff}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#f2f4f8,#0d1117);--card:light-dark(#fff,#161b22);--ink:light-dark(#0f172a,#e6edf3);--mute:light-dark(#5b6475,#9aa4b2);--line:light-dark(#d9dee7,#2a313c);--brand:light-dark(#0b3d91,#6a9bf4);--brandbg:light-dark(#0b3d91,#0f2a5c);--red:light-dark(#c8102e,#ff6b7d);--redbg:light-dark(#fdebee,#3a1219);--amb:light-dark(#9a5b00,#f2b84b);--ambbg:light-dark(#fff4dc,#33260d);--grn:light-dark(#11734b,#4cc38a);--grnbg:light-dark(#e7f6ee,#0f2e21);--field:light-dark(#fff,#0d1117)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.15}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:600;touch-action:manipulation}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff}button.danger{color:var(--red);border-color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:6px 10px;font-size:16px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--brandbg);color:#fff;padding:10px 14px}
+header .in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+header h1{font-size:20px}header small{display:block;opacity:.85;font-size:13px}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.counts{display:flex;gap:6px;flex-wrap:wrap}.counts span{background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px;font-size:14px;font-weight:600}
+.counts .r{background:#c8102e}.counts .a{background:#b7791f}
+.sync{font-size:13px;font-weight:600;align-self:center;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14)}.sync.off{background:#c8102e}
+</style>
+<header>
+  <div class="in">
+    <div><h1 id="unitName">Theo dõi DHST đi buồng</h1><small id="clock"></small></div>
+    <div class="counts" id="counts"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span id="sync" class="sync">Đang tải…</span>
+      <button type="button" id="bCopy">Sao chép tổng hợp</button>
+      <button type="button" id="bWord">Tổng hợp (Word)</button>
+      <button type="button" id="bSettings">Cài đặt</button>
+      <button type="button" id="bLock">Khoá</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:1400px;margin:0 auto;padding:12px 12px 60px;display:grid;gap:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input{max-width:260px}
+.chip{border-radius:99px;min-height:40px}.chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.banner{background:var(--card);border:1px dashed var(--brand);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px}
+.room h2{font-size:17px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 2px 8px}
+.room h2 .cnt{font-size:13px;color:var(--mute);font-weight:500}
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.bed{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;display:grid;gap:6px;min-height:150px;font-weight:400;align-content:start}
+.bed .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.bed .nm{font-size:22px;font-weight:800;letter-spacing:-.01em}.bed.extra .nm{color:var(--brand)}
+.bed .pt{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:13px}.vals span{white-space:nowrap}
+.vals b{font-size:16px}.vals .nt{grid-column:1/-1}.vals .hi{color:var(--red)}
+.bed .ft{font-size:13px;color:var(--mute)}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.bed.alert{border-color:var(--red);background:var(--redbg)}.bed.alert .st{background:var(--red);color:#fff}
+.bed.overdue{border-color:var(--amb)}.bed.overdue .st,.bed.never .st{background:var(--ambbg);color:var(--amb)}
+.bed.ok .st{background:var(--grnbg);color:var(--grn)}
+.bed .pend{color:var(--amb);font-weight:700}
+.bed.empty{border-style:dashed;opacity:.75;min-height:110px}.bed.empty .st{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.edit{display:flex;flex-wrap:wrap;gap:6px}.edit button{min-height:38px;padding:4px 10px;font-size:14px}
+</style>
+<main id="app">
+  <div class="tools">
+    <input id="q" type="search" placeholder="Tìm giường hoặc tên…" aria-label="Tìm giường hoặc tên">
+    <button type="button" class="chip" data-f="all" aria-pressed="true">Tất cả</button>
+    <button type="button" class="chip" data-f="alert" aria-pressed="false">Bất thường</button>
+    <button type="button" class="chip" data-f="due" aria-pressed="false">Đến giờ đo</button>
+    <button type="button" class="chip" data-f="empty" aria-pressed="false">Giường trống</button>
+    <span style="flex:1"></span>
+    <button type="button" id="bEdit" aria-pressed="false">Sửa sơ đồ giường</button>
+  </div>
+  <div class="banner" id="banner" hidden><span id="bannerTxt"></span><button type="button" id="bRetry">Gửi lại ngay</button></div>
+  <div id="rooms"></div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;display:none;background:rgba(8,14,28,.45)}
+.sheet.on{display:block}
+.panel{position:absolute;top:0;right:0;bottom:0;width:min(620px,100vw);background:var(--bg);overflow-y:auto;display:grid;align-content:start;gap:10px;padding:0 0 30px;box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+.ph{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;align-items:center;gap:8px}
+.ph h2{font-size:26px;flex:1}
+.blk{margin:0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
+.vit{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}
+.vit .lb{font-weight:700;font-size:16px}.vit .lb small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.stp{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:6px;align-items:center}
+.stp input{font-size:24px;font-weight:800;text-align:center;min-height:54px}
+.stp button{min-height:54px;font-size:22px;padding:0}
+.stp input.hi{border-color:var(--red);color:var(--red);background:var(--redbg)}
+.ha{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}.ha input{font-size:24px;font-weight:800;text-align:center;min-height:54px}
+.ha input.hi{border-color:var(--red);color:var(--red);background:var(--redbg)}
+.ur{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}.ur input{font-size:22px;font-weight:800;text-align:center;min-height:54px}
+.calc{font-size:14px;color:var(--mute)}.calc b{color:var(--ink)}.calc .hi{color:var(--red)}
+.errs{color:var(--red);font-size:14px;font-weight:600}
+.acts{position:sticky;bottom:0;z-index:2;background:var(--card);border-top:1px solid var(--line);padding:10px 12px;display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+.acts button{min-height:52px}
+.spark{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.spark div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px}.spark svg{width:100%;height:46px;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left}th{font-size:12px;color:var(--mute)}
+td .hi{color:var(--red);font-weight:700}
+</style>
+<div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sBed">
+  <div class="ph"><button type="button" id="sPrev" aria-label="Giường trước">‹</button><h2 id="sBed"></h2><button type="button" id="sNext2" aria-label="Giường kế">›</button><button type="button" id="sClose" aria-label="Đóng">✕</button></div>
+  <div class="blk">
+    <div class="row2"><div><label class="lbl" for="pName">Họ tên (nếu có)</label><input id="pName" autocomplete="off"></div><div><label class="lbl" for="pAge">Tuổi (nếu có)</label><input id="pAge" type="number" inputmode="numeric"></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" id="sExtra">+ Giường phụ cạnh giường này</button><button type="button" id="sMove">Chuyển giường</button><button type="button" class="danger" id="sFree">Trả giường</button></div>
+  </div>
+  <div class="blk">
+    <div><label class="lbl" for="rT">Thời điểm đo</label><input id="rT" type="datetime-local"></div>
+    <div class="vit"><div class="lb">Mạch<small>lần/phút</small></div><div class="stp"><button type="button" data-st="rHR" data-d="-1">−</button><input id="rHR" type="number" inputmode="numeric"><button type="button" data-st="rHR" data-d="1">+</button></div></div>
+    <div class="vit"><div class="lb">Nhiệt độ<small>°C</small></div><div class="stp"><button type="button" data-st="rTemp" data-d="-0.1">−</button><input id="rTemp" type="number" inputmode="decimal" step="0.1"><button type="button" data-st="rTemp" data-d="0.1">+</button></div></div>
+    <div class="vit"><div class="lb">Huyết áp<small>mmHg</small></div><div class="ha"><input id="rSBP" type="number" inputmode="numeric" aria-label="HA tâm thu"><b>/</b><input id="rDBP" type="number" inputmode="numeric" aria-label="HA tâm trương"></div></div>
+    <div class="vit"><div class="lb">Nước tiểu<small>ml · trong … giờ</small></div><div class="ur"><input id="rUml" type="number" inputmode="numeric" aria-label="Nước tiểu (ml)"><input id="rUh" type="number" inputmode="decimal" step="0.5" aria-label="Trong bao nhiêu giờ"></div></div>
+    <div class="calc" id="rCalc"></div>
+    <div><label class="lbl" for="rNote">Ghi chú</label><input id="rNote" autocomplete="off" placeholder="vd. đang truyền noradrenalin, thở máy…"></div>
+    <div class="errs" id="rErr"></div>
+  </div>
+  <div class="blk"><div class="lbl" style="margin:0">Diễn biến 24 giờ</div><div class="spark" id="spark"></div><div style="overflow-x:auto"><table><thead><tr><th>Giờ</th><th>Mạch</th><th>T°</th><th>HA</th><th>Nước tiểu</th><th>Ghi chú</th><th></th></tr></thead><tbody id="hist"></tbody></table></div></div>
+  <div class="acts"><button type="button" id="sSkip">Bỏ qua ›</button><button type="button" id="sSave">Lưu</button><button type="button" class="pri" id="sSaveNext">Lưu & sang giường kế ›</button></div>
+</div></div>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(8,14,28,.55)}
+.modal.on{display:flex}.modal>div{background:var(--card);border-radius:14px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:16px;display:grid;gap:12px}
+.modal h3{font-size:18px}
+#lock{position:fixed;inset:0;z-index:60;background:var(--brandbg);display:flex;align-items:center;justify-content:center;padding:16px}
+#lock form{background:var(--card);border-radius:16px;padding:24px;max-width:340px;width:100%;display:grid;gap:12px}
+#lock input{font-size:28px;text-align:center;letter-spacing:.3em}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:70;background:#111827;color:#fff;border-radius:12px;padding:8px 10px 8px 16px;display:none;align-items:center;gap:12px;font-size:15px;max-width:94vw}
+#toast.on{display:flex}#toast.err{background:var(--red)}#toast button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);min-height:38px}
+</style>
+<div class="modal" id="mSet"><div>
+  <h3>Cài đặt</h3>
+  <div class="row2"><div><label class="lbl" for="cUnit">Tên đơn vị</label><input id="cUnit"></div><div><label class="lbl" for="cInt">Nhắc đo lại sau (giờ)</label><input id="cInt" type="number" step="0.5"></div></div>
+  <div class="lbl" style="margin:0">Ngưỡng cảnh báo</div>
+  <div class="row2" id="cThr"></div>
+  <div class="lbl" style="margin:0">Đổi mã PIN của khoa (6–12 chữ số, mọi máy phải nhập lại)</div>
+  <div class="row2"><input id="cPinOld" type="password" inputmode="numeric" placeholder="PIN hiện tại" autocomplete="off"><input id="cPin" type="password" inputmode="numeric" placeholder="PIN mới" autocomplete="new-password"><button type="button" id="cPinSave">Đổi PIN</button></div>
+  <div class="lbl" style="margin:0">Sơ đồ giường</div>
+  <div class="row2"><div><label class="lbl" for="cRooms">Số phòng</label><input id="cRooms" type="number" value="4"></div><div><label class="lbl" for="cBeds">Giường mỗi phòng</label><input id="cBeds" type="number" value="6"></div></div>
+  <button type="button" class="danger" id="cRegen">Tạo lại sơ đồ (xoá toàn bộ giường và dữ liệu)</button>
+  <div class="lbl" style="margin:0">Dữ liệu (lưu trên Google Sheet, dùng chung mọi máy)</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px"><a id="cSheet" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:600;color:var(--brand);text-decoration:none">Mở Google Sheet</a><button type="button" id="cSum">Tạo bảng tổng hợp trên Sheet</button><button type="button" id="cCsv">Xuất CSV lần đo đang theo dõi</button></div>
+  <p id="cSumLink" style="margin:0;font-size:14px"></p>
+  <div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" class="pri" id="cClose">Lưu & đóng</button></div>
+</div></div>
+<div class="modal" id="mAsk"><div style="max-width:440px"><h3 id="aTitle"></h3><p id="aMsg" style="margin:0"></p><input id="aInput" hidden><select id="aSelect" hidden></select>
+  <div style="display:flex;justify-content:flex-end;gap:6px"><button type="button" id="aNo">Huỷ</button><button type="button" class="pri" id="aYes">Đồng ý</button></div></div></div>
+<div id="lock"><form id="lockForm" onsubmit="return false"><h3 style="font-size:20px">DHST đi buồng</h3><label class="lbl" for="pin" style="margin:0">Mã PIN của khoa</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="Mã PIN"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="pinRemember" checked style="width:20px;height:20px;min-height:0"> Ghi nhớ trên máy này</label><div class="errs" id="pinErr"></div><button class="pri" type="submit" id="pinBtn">Vào</button></form></div>
+<div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo" hidden>Hoàn tác</button></div>
+
+<script>
+/* Lõi app theo dõi DHST đi buồng — hàm thuần, dùng chung trình duyệt và test Node. */
+(function (root) {
+  'use strict';
+  const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
+  const r1 = v => Math.round(Math.round(v * 1000) / 100) / 10;
+  const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  const DEFAULT_THRESHOLDS = { hrLow: 50, hrHigh: 120, tempLow: 36, tempHigh: 38.5, sbpLow: 90, sbpHigh: 180, mapLow: 65, urineLow: 30 };
+
+  function makeLayout(rooms, bedsPerRoom, prefix = 'G') {
+    const out = [];
+    for (let r = 1; r <= rooms; r++) for (let b = 1; b <= bedsPerRoom; b++) {
+      out.push({ id: uid() + r + '_' + b, name: `${prefix} ${r}.${b}`, room: `Phòng ${r}`, extra: false, occupied: false, patient: { name: '', age: null }, readings: [] });
+    }
+    return out;
+  }
+
+  function nextExtraName(name, existing) {
+    const base = String(name).replace(/[B-Z]$/, '');
+    const set = new Set(existing);
+    for (let c = 66; c <= 90; c++) { const nm = base + String.fromCharCode(c); if (!set.has(nm)) return nm; }
+    return base + '+' + Date.now().toString(36).slice(-3);
+  }
+
+  const coll = (typeof Intl !== 'undefined') ? new Intl.Collator('vi', { numeric: true, sensitivity: 'base' }) : null;
+  const cmp = (a, b) => coll ? coll.compare(a, b) : String(a).localeCompare(String(b), undefined, { numeric: true });
+  function sortBeds(beds, rooms) {
+    const order = r => { const i = (rooms || []).indexOf(r); return i < 0 ? 999 : i; };
+    return beds.slice().sort((a, b) => (order(a.room) - order(b.room)) || cmp(a.name, b.name));
+  }
+
+  function hoursBetween(a, b) { return r1((new Date(b) - new Date(a)) / 3600000); }
+  function urineRate(ml, h) { const m = num(ml), hh = num(h); return (m === null || !hh || hh <= 0) ? null : r1(m / hh); }
+  // Nước tiểu: "tổng ml/số giờ = ml/giờ"; mark(v) để đánh dấu ml/giờ bất thường
+  function urineStr(r, opt) {
+    const o = opt || {}, ml = num(r.urineMl), h = num(r.urineH);
+    if (ml === null) return '';
+    const fmt = x => String(x).replace('.', ',');
+    if (!h || h <= 0) return fmt(ml) + ' ml';
+    const rate = urineRate(ml, h), rs = o.mark ? o.mark(fmt(rate)) : fmt(rate);
+    return o.short ? `${fmt(ml)} ml/${fmt(h)}h = ${rs} ml/h` : `${fmt(ml)} ml/${fmt(h)} giờ = ${rs} ml/giờ`;
+  }
+  function map(sbp, dbp) { const s = num(sbp), d = num(dbp); return (s === null || d === null) ? null : Math.round((s + 2 * d) / 3); }
+
+  function flags(r, t = DEFAULT_THRESHOLDS) {
+    const f = { hr: null, temp: null, sbp: null, map: null, urine: null };
+    const hr = num(r.hr), tp = num(r.temp), s = num(r.sbp), d = num(r.dbp), u = num(r.urineRate);
+    if (hr !== null) f.hr = hr < t.hrLow ? 'low' : hr > t.hrHigh ? 'high' : null;
+    if (tp !== null) f.temp = tp >= t.tempHigh ? 'high' : tp < t.tempLow ? 'low' : null;
+    if (s !== null) f.sbp = s < t.sbpLow ? 'low' : s > t.sbpHigh ? 'high' : null;
+    const m = map(s, d); if (m !== null && m < t.mapLow) f.map = 'low';
+    if (u !== null && u < t.urineLow) f.urine = 'low';
+    f.any = !!(f.hr || f.temp || f.sbp || f.map || f.urine);
+    return f;
+  }
+
+  function lastReading(bed) {
+    const r = (bed.readings || []);
+    if (!r.length) return null;
+    return r.reduce((a, b) => (String(b.t) > String(a.t) ? b : a));
+  }
+
+  function bedStatus(bed, now, intervalH, t) {
+    if (!bed.occupied) return { status: 'empty', overdue: false, alert: false, last: null };
+    const last = lastReading(bed);
+    if (!last) return { status: 'never', overdue: true, alert: false, last: null };
+    const overdue = hoursBetween(last.t, now) > num(intervalH);
+    const alert = flags(last, t).any;
+    return { status: alert ? 'alert' : overdue ? 'overdue' : 'ok', overdue, alert, last };
+  }
+
+  const RANGES = [['hr', 'Mạch', 0, 250], ['temp', 'Nhiệt độ', 30, 43], ['sbp', 'HA tâm thu', 0, 300], ['dbp', 'HA tâm trương', 0, 200], ['urineMl', 'Nước tiểu', 0, 10000]];
+  function validate(r) {
+    const e = [];
+    const vals = RANGES.map(([k]) => num(r[k]));
+    if (vals.every(v => v === null)) e.push('Nhập ít nhất một chỉ số.');
+    RANGES.forEach(([k, l, lo, hi]) => { const v = num(r[k]); if (v !== null && (v < lo || v > hi)) e.push(`${l} ${String(v).replace('.', ',')} ngoài khoảng ${lo}–${hi}.`); });
+    const s = num(r.sbp), d = num(r.dbp);
+    if (s !== null && d !== null && s > 0 && d >= s) e.push('HA tâm trương phải nhỏ hơn tâm thu.');
+    if ((s === null) !== (d === null)) e.push('Nhập đủ cả HA tâm thu và tâm trương.');
+    return e;
+  }
+
+  const vn = v => (v === null || v === undefined || v === '') ? '' : String(v).replace('.', ',');
+  const fmtT = iso => { if (!iso) return ''; const [d, t] = String(iso).split('T'); const p = d.split('-'); return `${(t || '').slice(0, 5)} ${p[2]}/${p[1]}`; };
+  const mark = (v, f) => vn(v) + (f === 'high' ? ' ↑' : f === 'low' ? ' ↓' : '');
+
+  const docx = (function () {
+    const xe = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const run = (text, o = {}) => {
+      const rpr = `<w:rPr>${o.bold ? '<w:b/>' : ''}${o.italic ? '<w:i/>' : ''}${o.size ? `<w:sz w:val="${o.size * 2}"/>` : ''}</w:rPr>`;
+      return String(text === undefined || text === null ? '' : text).split('\n')
+        .map((line, i) => `<w:r>${rpr}${i ? '<w:br/>' : ''}<w:t xml:space="preserve">${xe(line)}</w:t></w:r>`).join('');
+    };
+    const p = (text, o = {}) => `<w:p><w:pPr><w:spacing w:after="60"/>${o.center ? '<w:jc w:val="center"/>' : ''}</w:pPr>${run(text, o)}</w:p>`;
+    const table = (rows, o = {}) => {
+      const cell = c => {
+        const v = (c && typeof c === 'object') ? c : { text: c };
+        const shade = v.shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${v.shade}"/>` : '';
+        return `<w:tc><w:tcPr>${shade}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${run(v.text, { bold: v.bold, size: o.size || 10 })}</w:p></w:tc>`;
+      };
+      const b = 'w:val="single" w:sz="4" w:space="0" w:color="000000"';
+      const nCol = Math.max(...rows.map(r => r.length));
+      const total = o.total || 14800;
+      const widths = o.widths ? o.widths.map(f => Math.round(f * total)) : Array(nCol).fill(Math.round(total / nCol));
+      const grid = `<w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+      return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top ${b}/><w:left ${b}/><w:bottom ${b}/><w:right ${b}/><w:insideH ${b}/><w:insideV ${b}/></w:tblBorders><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr>${grid}` +
+        rows.map(r => `<w:tr>${r.map(cell).join('')}</w:tr>`).join('') + '</w:tbl><w:p/>';
+    };
+    const DECL = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"' + '?' + '>';
+    const CT = DECL + '<Types xmlns="http:\/\/schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+    const RELS = DECL + '<Relationships xmlns="http:\/\/schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http:\/\/schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    const DOCRELS = DECL + '<Relationships xmlns="http:\/\/schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http:\/\/schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    const STYLES = DECL + '<w:styles xmlns:w="http:\/\/schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="24"/><w:lang w:val="vi-VN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+    const docXml = (body, landscape) => {
+      const sz = landscape ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' : '<w:pgSz w:w="11906" w:h="16838"/>';
+      return DECL + '<w:document xmlns:w="http:\/\/schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body +
+        `<w:sectPr>${sz}<w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    };
+    let CRC;
+    const crc32 = (u8) => {
+      if (!CRC) { CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } }
+      let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0;
+    };
+    const zip = (files) => {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0;
+      const u16 = v => [v & 0xff, (v >>> 8) & 0xff];
+      const u32 = v => [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff];
+      files.forEach(([name, text]) => {
+        const nm = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+        const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nm.length), ...u16(0)];
+        const local = new Uint8Array([...u32(0x04034b50), ...common, ...nm]);
+        parts.push(local, data);
+        central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset), ...nm]));
+        offset += local.length + data.length;
+      });
+      const cdSize = central.reduce((s, c) => s + c.length, 0);
+      const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(offset), ...u16(0)]);
+      const all = [...parts, ...central, end];
+      const out = new Uint8Array(all.reduce((s, a) => s + a.length, 0));
+      let pos = 0; all.forEach(a => { out.set(a, pos); pos += a.length; });
+      return out;
+    };
+    const build = (body, o = {}) => zip([
+      ['[Content_Types].xml', CT], ['_rels/.rels', RELS], ['word/_rels/document.xml.rels', DOCRELS],
+      ['word/styles.xml', STYLES], ['word/document.xml', docXml(body, o.landscape)]
+    ]);
+    return { p, table, build };
+  })();
+
+  function summaryDocx(beds, o) {
+    const D = docx, t = o.thresholds || DEFAULT_THRESHOLDS;
+    const head = ['Giường', 'Họ tên', 'Tuổi', 'Giờ đo', 'Mạch', 'Nhiệt độ', 'HA (MAP)', 'Nước tiểu', 'Ghi chú'].map(x => ({ text: x, bold: true, shade: 'E2E8F0' }));
+    const rows = beds.filter(b => b.occupied).map(b => {
+      const r = lastReading(b) || {};
+      const f = flags(r, t);
+      const m = map(r.sbp, r.dbp);
+      const urine = urineStr(r, { mark: x => x + (f.urine === 'low' ? ' ↓' : '') });
+      const flagged = f.any ? { text: b.name + ' ⚠', bold: true, shade: 'FDE2E4' } : { text: b.name, bold: true };
+      return [flagged, (b.patient && b.patient.name) || '', vn(b.patient && b.patient.age), fmtT(r.t) || 'Chưa đo', mark(r.hr, f.hr), mark(r.temp, f.temp),
+        r.sbp !== undefined && r.sbp !== null && r.sbp !== '' ? `${mark(r.sbp, f.sbp)}/${vn(r.dbp)} (${vn(m)}${f.map ? ' ↓' : ''})` : '', urine, r.note || ''];
+    });
+    const now = o.now || '';
+    const body = D.p(`BẢNG TỔNG HỢP DẤU HIỆU SINH TỒN ĐI BUỒNG – ${String(o.unit || '').toUpperCase()}`, { bold: true, center: true, size: 13 }) +
+      D.p(`Thời điểm lập: ${fmtT(now)}/${String(now).slice(0, 4)}    Số giường có bệnh nhân: ${rows.length}    ⚠ = có chỉ số vượt ngưỡng (↑ cao, ↓ thấp)`, { size: 11 }) +
+      D.table([head].concat(rows), { widths: [0.08, 0.17, 0.05, 0.09, 0.07, 0.08, 0.13, 0.17, 0.16], size: 11 }) +
+      D.p(`Ngưỡng: mạch < ${t.hrLow} hoặc > ${t.hrHigh} l/ph; nhiệt độ < ${vn(t.tempLow)} hoặc ≥ ${vn(t.tempHigh)} °C; HATT < ${t.sbpLow} hoặc > ${t.sbpHigh} mmHg; MAP < ${t.mapLow} mmHg; nước tiểu < ${t.urineLow} ml/giờ.`, { size: 10, italic: true }) +
+      D.p('Người lập (ký, ghi rõ họ tên)', { bold: true });
+    return D.build(body, { landscape: true });
+  }
+
+  function readingsCsv(beds) {
+    const q = v => { const s = v === null || v === undefined ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const lines = [['Giường', 'Họ tên', 'Tuổi', 'Thời điểm', 'Mạch', 'Nhiệt độ', 'HA tâm thu', 'HA tâm trương', 'MAP', 'Nước tiểu (ml)', 'Trong (giờ)', 'Nước tiểu (ml/giờ)', 'Ghi chú'].join(';')];
+    beds.forEach(b => (b.readings || []).slice().sort((x, y) => String(x.t).localeCompare(String(y.t))).forEach(r => {
+      lines.push([b.name, b.patient && b.patient.name, b.patient && b.patient.age, String(r.t || '').replace('T', ' '), vn(r.hr), vn(r.temp), vn(r.sbp), vn(r.dbp), vn(map(r.sbp, r.dbp)), vn(r.urineMl), vn(r.urineH), vn(r.urineRate), r.note].map(q).join(';'));
+    }));
+    return '﻿' + lines.join('\r\n');
+  }
+
+  function sha256(str) {
+    const bytes = unescape(encodeURIComponent(str)).split('').map(ch => ch.charCodeAt(0));
+    const K = [];
+    let n = 2, found = 0;
+    const H = [];
+    const frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
+    while (found < 64) {
+      let prime = true;
+      for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+      if (prime) { if (found < 8) H.push(frac(Math.pow(n, 1 / 2))); K.push(frac(Math.pow(n, 1 / 3))); found++; }
+      n++;
+    }
+    const l = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i = 7; i >= 0; i--) bytes.push(i >= 4 ? 0 : (l >>> (i * 8)) & 0xff);
+    const rotr = (x, k) => (x >>> k) | (x << (32 - k));
+    for (let o = 0; o < bytes.length; o += 64) {
+      const w = new Array(64);
+      for (let i = 0; i < 16; i++) w[i] = (bytes[o + 4 * i] << 24) | (bytes[o + 4 * i + 1] << 16) | (bytes[o + 4 * i + 2] << 8) | bytes[o + 4 * i + 3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  const api = { sha256, DEFAULT_THRESHOLDS, makeLayout, nextExtraName, sortBeds, hoursBetween, urineRate, urineStr, map, flags, lastReading, bedStatus, validate, summaryDocx, readingsCsv, docx, fmtT, vn, uid };
+  root.DHST = api; if (typeof module !== 'undefined' && module && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const C = window.DHST;
+const $ = id => document.getElementById(id);
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n = v => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+const vn = C.vn;
+const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+const THR_LABEL = [['hrLow', 'Mạch thấp <'], ['hrHigh', 'Mạch cao >'], ['tempLow', 'Nhiệt độ thấp <'], ['tempHigh', 'Sốt ≥'], ['sbpLow', 'HATT thấp <'], ['sbpHigh', 'HATT cao >'], ['mapLow', 'MAP thấp <'], ['urineLow', 'Nước tiểu < (ml/giờ)']];
+const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+// ---------- Gọi máy chủ Apps Script ----------
+let PIN = ls.get('dhst_pin') || '';
+// App mới (PWA) gọi API JSON của Apps Script bằng fetch; link cũ chạy trong Google thì dùng google.script.run
+const API = window.DHST_API || '';
+const callGas = (fn, args) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+async function callApi(fn, args) {
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 30000) : null;
+  let resp;
+  try { resp = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ctl ? ctl.signal : undefined, redirect: 'follow' }); }
+  catch (e) { throw new Error('Network error: ' + (e && e.name === 'AbortError' ? 'timeout' : ((e && e.message) || e))); }
+  finally { if (timer) clearTimeout(timer); }
+  if (!resp.ok) throw new Error('Network error: HTTP ' + resp.status);
+  let out;
+  try { out = await resp.json(); } catch (e) { throw new Error('Network error: máy chủ trả về dữ liệu hỏng'); }
+  if (!out || !out.ok) throw new Error((out && out.err) || 'Lỗi máy chủ');
+  return out.r;
+}
+const call = (fn, ...args) => API ? callApi(fn, [PIN, ...args]) : callGas(fn, [PIN, ...args]);
+// Bản sao dữ liệu gần nhất trên máy (chỉ khi đã "Ghi nhớ" PIN) để mở được app khi mất mạng
+const saveCache = st => { if (ls.get('dhst_pin')) ls.set('dhst_cache', { at: new Date().toISOString(), st }); };
+const isNet = e => /network|http 0|failed to fetch|timeout|offline|connection/i.test(String((e && e.message) || e));
+const isAuth = e => /PIN không đúng|Tạm khoá/.test(String((e && e.message) || e));
+// lần đo chưa gửi được (mất mạng)
+let queue = ls.get('dhst_queue') || [];
+const saveQueue = () => ls.set('dhst_queue', queue);
+// lần đo đang gửi: Hoàn tác phải chờ gửi xong rồi mới xoá
+const inflight = new Map();
+
+// ---------- Trạng thái ----------
+let S = { settings: { unit: '', intervalH: 4, thr: C.DEFAULT_THRESHOLDS, rooms: [] }, beds: [], sheetUrl: '' };
+let lastSync = null, online = true, busy = 0;
+function applyState(st, fromCache) {
+  if (!fromCache) saveCache(JSON.parse(JSON.stringify(st)));
+  const by = {};
+  st.readings.forEach(r => (by[r.bedId] = by[r.bedId] || []).push(r));
+  queue.forEach(q => { if (!(by[q.bedId] || []).some(r => r.id === q.r.id)) (by[q.bedId] = by[q.bedId] || []).push(Object.assign({ pending: true }, q.r)); });
+  st.beds.forEach(b => { b.readings = by[b.id] || []; const q = queue.find(x => x.bedId === b.id); if (q) { b.occupied = true; if (q.patient && q.patient.name) b.patient = q.patient; } });
+  S = st; lastSync = new Date(); online = true;
+  renderBoard(); renderSync();
+  if (cur) { const b = bedById(cur); if (b) { renderHistory(b); $('sBed').textContent = b.name; } else closeSheet(); }
+}
+function renderSync() {
+  const el = $('sync');
+  if (!online) { el.textContent = 'Mất kết nối' + (queue.length ? ` · ${queue.length} lần đo chờ gửi` : ''); el.className = 'sync off'; }
+  else if (busy) { el.textContent = 'Đang đồng bộ…'; el.className = 'sync'; }
+  else el.textContent = lastSync ? 'Đồng bộ ' + lastSync.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Đang tải…', el.className = 'sync';
+  $('banner').hidden = !queue.length && online;
+  $('bannerTxt').textContent = queue.length ? `${queue.length} lần đo đã lưu trên máy này, chưa gửi lên Sheet do mất mạng. App tự gửi lại khi có mạng.` : 'Mất kết nối máy chủ. Số liệu mới nhập vẫn được giữ trên máy này.';
+}
+async function run(fn, ...args) {
+  busy++; renderSync();
+  try { const st = await call(fn, ...args); if (st && st.beds) applyState(st); return st; }
+  catch (e) {
+    if (isAuth(e)) { showLock(e.message); throw e; }
+    if (isNet(e)) { online = false; renderSync(); }
+    throw e;
+  } finally { busy--; renderSync(); }
+}
+async function flushQueue() {
+  while (queue.length) {
+    const q = queue[0];
+    try { await run('api_addReading', q.bedId, q.r, q.patient); queue.shift(); saveQueue(); }
+    catch (e) { if (isNet(e)) return false; toast('Một lần đo chờ gửi bị máy chủ từ chối: ' + e.message, true); queue.shift(); saveQueue(); }
+  }
+  return true;
+}
+async function sync() {
+  if (busy || $('lock').style.display !== 'none') return;
+  if (await flushQueue().catch(() => false) === false) return;
+  try { await run('api_state'); } catch (e) { }
+}
+
+// ---------- Sơ đồ giường ----------
+const sorted = () => C.sortBeds(S.beds, S.settings.rooms);
+const bedById = id => S.beds.find(b => b.id === id);
+let filter = 'all', editMode = false;
+function ago(iso) { const h = C.hoursBetween(iso, nowLocal()); return h < 1 ? Math.max(0, Math.round(h * 60)) + ' phút trước' : vn(h) + ' giờ trước'; }
+function renderBoard() {
+  const now = nowLocal(), t = S.settings.thr, q = $('q').value.trim().toLowerCase();
+  let nAlert = 0, nDue = 0, nOcc = 0;
+  const html = S.settings.rooms.map(room => {
+    const beds = sorted().filter(b => b.room === room);
+    const cards = beds.map(b => {
+      const s = C.bedStatus(b, now, S.settings.intervalH, t);
+      if (b.occupied) nOcc++; if (s.alert) nAlert++; if (b.occupied && s.overdue) nDue++;
+      if (filter === 'alert' && !s.alert) return '';
+      if (filter === 'due' && !(b.occupied && s.overdue)) return '';
+      if (filter === 'empty' && b.occupied) return '';
+      if (q && !(b.name.toLowerCase().includes(q) || (b.patient.name || '').toLowerCase().includes(q))) return '';
+      const r = s.last || {}, f = C.flags(r, t);
+      const lab = { empty: 'Trống', never: 'Chưa đo', overdue: 'Đến giờ đo', alert: 'Bất thường', ok: 'Đã đo' }[s.status];
+      const v = (label, val, fl) => `<span>${label} <b class="${fl ? 'hi' : ''}">${val === '' ? '–' : esc(val)}</b></span>`;
+      const body = b.occupied ? `<div class="pt">${esc(b.patient.name || 'Chưa có tên')}${b.patient.age ? ' · ' + esc(b.patient.age) + ' t' : ''}</div>
+        <div class="vals">${v('M', vn(r.hr), f.hr)}${v('T°', vn(r.temp), f.temp)}${v('HA', r.sbp !== undefined && r.sbp !== null ? `${r.sbp}/${r.dbp}` : '', f.sbp || f.map)}${ntCell(r, f)}</div>
+        <div class="ft">${s.last ? esc(C.fmtT(r.t)) + ' · ' + esc(ago(r.t)) : 'Chưa có lần đo'}${r.pending ? ' · <span class="pend">chờ gửi</span>' : ''}</div>` : '<div class="pt">Chạm để nhận bệnh nhân</div>';
+      const ed = editMode ? `<div class="edit"><button type="button" data-act="extra" data-id="${esc(b.id)}">+ Phụ</button><button type="button" data-act="rename" data-id="${esc(b.id)}">Đổi tên</button><button type="button" class="danger" data-act="del" data-id="${esc(b.id)}">Xoá</button></div>` : '';
+      return `<div class="bed ${s.status}${b.extra ? ' extra' : ''}" data-open="${esc(b.id)}" role="button" tabindex="0" aria-label="Giường ${esc(b.name)}"><div class="top"><span class="nm">${esc(b.name)}</span><span class="st">${lab}</span></div>${body}${ed}</div>`;
+    }).join('');
+    const occ = beds.filter(b => b.occupied).length;
+    const roomEd = editMode ? `<button type="button" data-act="addbed" data-room="${esc(room)}">+ Giường</button><button type="button" data-act="renroom" data-room="${esc(room)}">Đổi tên phòng</button><button type="button" class="danger" data-act="delroom" data-room="${esc(room)}">Xoá phòng</button>` : '';
+    if (!cards && !editMode) return '';
+    return `<section class="room"><h2>${esc(room)} <span class="cnt">${occ}/${beds.length} giường có bệnh nhân</span> ${roomEd}</h2><div class="beds">${cards}</div></section>`;
+  }).join('') + (editMode ? '<button type="button" data-act="addroom">+ Thêm phòng</button>' : '');
+  $('rooms').innerHTML = html || '<p style="color:var(--mute)">Không có giường phù hợp bộ lọc.</p>';
+  $('counts').innerHTML = `<span>${nOcc} BN</span><span class="${nAlert ? 'r' : ''}">${nAlert} bất thường</span><span class="${nDue ? 'a' : ''}">${nDue} đến giờ đo</span>`;
+  $('unitName').textContent = 'DHST đi buồng · ' + (S.settings.unit || '');
+}
+function tick() { const d = new Date(); $('clock').textContent = d.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); }
+
+// ---------- Bảng nhập ----------
+let cur = null, undoInfo = null;
+const F = ['rHR', 'rTemp', 'rSBP', 'rDBP', 'rUml', 'rUh', 'rNote'];
+function openBed(id) {
+  const b = bedById(id); if (!b) return;
+  cur = id;
+  $('sBed').textContent = b.name;
+  $('pName').value = b.patient.name || ''; $('pAge').value = b.patient.age ?? '';
+  $('rT').value = nowLocal();
+  F.forEach(k => $(k).value = '');
+  const last = C.lastReading(b);
+  [['rHR', 'hr'], ['rTemp', 'temp'], ['rSBP', 'sbp'], ['rDBP', 'dbp']].forEach(([k, f]) => $(k).placeholder = last && last[f] !== null && last[f] !== undefined ? String(last[f]) : '');
+  $('rUml').placeholder = 'ml'; $('rUh').placeholder = 'giờ';
+  setUrineHours();
+  $('rErr').textContent = '';
+  $('sFree').hidden = $('sMove').hidden = !b.occupied;
+  liveCheck(); renderHistory(b);
+  $('sheet').classList.add('on'); document.body.style.overflow = 'hidden';
+}
+function closeSheet() { $('sheet').classList.remove('on'); document.body.style.overflow = ''; cur = null; renderBoard(); }
+function setUrineHours() { const b = bedById(cur), last = b && C.lastReading(b); const h = last ? C.hoursBetween(last.t, $('rT').value) : null; $('rUh').value = h && h > 0 ? h : S.settings.intervalH; }
+function readEntry() {
+  const r = { t: $('rT').value || nowLocal(), hr: n($('rHR').value), temp: n($('rTemp').value), sbp: n($('rSBP').value), dbp: n($('rDBP').value), urineMl: n($('rUml').value), urineH: n($('rUh').value), note: $('rNote').value.trim() };
+  r.urineRate = C.urineRate(r.urineMl, r.urineH);
+  return r;
+}
+function liveCheck() {
+  const r = readEntry(), f = C.flags(r, S.settings.thr);
+  $('rHR').classList.toggle('hi', !!f.hr); $('rTemp').classList.toggle('hi', !!f.temp);
+  $('rSBP').classList.toggle('hi', !!(f.sbp || f.map)); $('rDBP').classList.toggle('hi', !!f.map);
+  const m = C.map(r.sbp, r.dbp), parts = [];
+  if (m !== null) parts.push(`MAP <b class="${f.map ? 'hi' : ''}">${m}</b> mmHg`);
+  if (r.urineMl !== null) parts.push(`Nước tiểu <b class="${f.urine ? 'hi' : ''}">${esc(C.urineStr(r))}</b>`);
+  $('rCalc').innerHTML = parts.join(' · ') || 'Ô trống được bỏ qua. Số mờ trong ô là lần đo trước; bấm +/− để bắt đầu từ số đó.';
+}
+function stepVal(id, d) { const el = $(id); let v = n(el.value); if (v === null) v = n(el.placeholder); if (v === null) v = id === 'rTemp' ? 37 : 80; el.value = Math.round((v + d) * 10) / 10; liveCheck(); }
+
+// Lưu: hiện ngay trên máy này, gửi máy chủ ở nền; mất mạng thì xếp hàng chờ gửi lại
+function commit() {
+  const b = bedById(cur); if (!b) return false;
+  const patient = { name: $('pName').value.trim(), age: n($('pAge').value) };
+  const r = readEntry();
+  const hasVitals = ['hr', 'temp', 'sbp', 'dbp', 'urineMl'].some(k => r[k] !== null);
+  if (!hasVitals) {
+    if (patient.name || patient.age !== null) { b.patient = patient; b.occupied = true; run('api_patient', b.id, patient).then(() => toast('Đã lưu thông tin bệnh nhân')).catch(e => toast('Chưa lưu được: ' + e.message, true)); return true; }
+    $('rErr').textContent = 'Nhập ít nhất một chỉ số.'; return false;
+  }
+  const errs = C.validate(r);
+  if (errs.length) { $('rErr').textContent = errs.join(' '); return false; }
+  r.id = C.uid();
+  b.patient = patient; b.occupied = true; b.readings.push(Object.assign({ pending: true }, r));
+  const item = { bedId: b.id, r, patient };
+  undoInfo = { bed: b.id, rid: r.id };
+  toast(`Đã lưu ${b.name}${C.flags(r, S.settings.thr).any ? ' – có chỉ số bất thường' : ''}`, false, true);
+  renderBoard();
+  const p = run('api_addReading', b.id, r, patient).catch(e => {
+    if (isNet(e)) { queue.push(item); saveQueue(); renderSync(); renderBoard(); }
+    else if (!isAuth(e)) { b.readings = b.readings.filter(x => x.id !== r.id); renderBoard(); toast('Máy chủ không nhận lần đo ' + b.name + ': ' + e.message, true); }
+  }).finally(() => inflight.delete(r.id));
+  inflight.set(r.id, p);
+  return true;
+}
+function nextBedId(id, dir = 1) { const list = sorted().filter(b => b.occupied || b.id === id); const i = list.findIndex(b => b.id === id); return list[i + dir] ? list[i + dir].id : null; }
+function go(dir, afterSave) {
+  const nx = nextBedId(cur, dir);
+  if (nx) { openBed(nx); return; }
+  closeSheet();
+  if (afterSave) toast($('tMsg').textContent + ' · đã hết giường có bệnh nhân', false, true);
+  else toast(dir > 0 ? 'Đã đến giường cuối' : 'Đây là giường đầu');
+}
+function spark(vals, label, unit, flagFn) {
+  const pts = vals.filter(p => p.v !== null);
+  if (!pts.length) return `<div>${label}<br><span style="color:var(--mute)">–</span></div>`;
+  const W = 200, H = 46, t0 = pts[0].x, t1 = pts[pts.length - 1].x || t0 + 1;
+  const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), span = hi - lo || 1;
+  const xy = p => [6 + (pts.length === 1 ? (W - 12) / 2 : (p.x - t0) / (t1 - t0 || 1) * (W - 12)), 6 + (1 - (p.v - lo) / span) * (H - 12)];
+  const line = pts.map(p => xy(p).map(x => x.toFixed(1)).join(',')).join(' ');
+  const dots = pts.map(p => { const [x, y] = xy(p); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${flagFn(p.v) ? 'var(--red)' : 'var(--brand)'}"/>`; }).join('');
+  const last = pts[pts.length - 1].v;
+  return `<div>${label} <b style="${flagFn(last) ? 'color:var(--red)' : ''}">${vn(last)}</b> ${unit}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--brand)" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg></div>`;
+}
+// Ô nước tiểu trên thẻ giường: cả hàng, "tổng ml/số giờ = ml/giờ", tô đỏ ml/giờ khi thấp
+function ntCell(r, f) {
+  const s = C.urineStr(r, { short: true, mark: x => '\u0001' + x + '\u0002' });
+  const body = s ? esc(s).replace('\u0001', `<b class="${f.urine ? 'hi' : ''}">`).replace('\u0002', '</b>') : '<b>–</b>';
+  return `<span class="nt">NT ${body}</span>`;
+}
+function renderHistory(b) {
+  const t = S.settings.thr, now = nowLocal();
+  const rs = b.readings.slice().sort((a, c) => String(a.t).localeCompare(String(c.t)));
+  const day = rs.filter(r => C.hoursBetween(r.t, now) <= 24);
+  const pt = k => day.map(r => ({ x: new Date(r.t).getTime(), v: n(r[k]) }));
+  $('spark').innerHTML = spark(pt('hr'), 'Mạch', 'l/ph', v => C.flags({ hr: v }, t).hr) + spark(pt('temp'), 'T°', '°C', v => C.flags({ temp: v }, t).temp) +
+    spark(pt('sbp'), 'HATT', 'mmHg', v => C.flags({ sbp: v }, t).sbp) + spark(pt('urineRate'), 'Nước tiểu', 'ml/giờ', v => C.flags({ urineRate: v }, t).urine);
+  $('hist').innerHTML = rs.slice(-10).reverse().map(r => {
+    const f = C.flags(r, t), c = (v, fl) => `<span class="${fl ? 'hi' : ''}">${v === '' || v === null || v === undefined ? '–' : esc(vn(v))}</span>`;
+    return `<tr><td>${esc(C.fmtT(r.t))}${r.pending ? ' <span style="color:var(--amb)">(chờ gửi)</span>' : ''}</td><td>${c(r.hr, f.hr)}</td><td>${c(r.temp, f.temp)}</td><td>${r.sbp !== null && r.sbp !== undefined ? c(r.sbp + '/' + r.dbp, f.sbp || f.map) : '–'}</td><td>${c(C.urineStr(r, { short: true }), f.urine)}</td><td>${esc(r.note || '')}</td><td><button type="button" data-delr="${esc(r.id)}" aria-label="Xoá lần đo" style="min-height:36px;padding:0 10px">✕</button></td></tr>`;
+  }).join('') || '<tr><td colspan="7" style="color:var(--mute)">Chưa có lần đo.</td></tr>';
+}
+async function deleteReading(rid) {
+  if (inflight.has(rid)) await inflight.get(rid);
+  const qi = queue.findIndex(q => q.r.id === rid);
+  if (qi >= 0) { queue.splice(qi, 1); saveQueue(); S.beds.forEach(b => b.readings = b.readings.filter(r => r.id !== rid)); renderBoard(); renderSync(); return; }
+  try { await run('api_deleteReading', rid); } catch (e) { toast('Chưa xoá được: ' + e.message, true); }
+}
+
+// ---------- Hộp thoại ----------
+function ask({ title, msg = '', input = null, options = null, danger = false }) {
+  return new Promise(res => {
+    $('aTitle').textContent = title; $('aMsg').textContent = msg;
+    $('aInput').hidden = input === null; $('aInput').value = input || '';
+    $('aSelect').hidden = !options; if (options) $('aSelect').innerHTML = options.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    $('aYes').className = danger ? 'danger' : 'pri';
+    $('mAsk').classList.add('on'); if (input !== null) setTimeout(() => $('aInput').focus(), 50);
+    const done = v => { $('mAsk').classList.remove('on'); $('aYes').onclick = $('aNo').onclick = null; res(v); };
+    $('aYes').onclick = () => done(input !== null ? $('aInput').value.trim() : options ? $('aSelect').value : true);
+    $('aNo').onclick = () => done(null);
+  });
+}
+let tT;
+function toast(msg, err, undo) { $('tMsg').textContent = msg; $('toast').className = 'on' + (err ? ' err' : ''); $('tUndo').hidden = !undo; clearTimeout(tT); tT = setTimeout(() => { $('toast').className = ''; }, undo ? 6000 : 4000); }
+async function bedOp(op, a, okMsg) { try { await run('api_bed', op, a); if (okMsg) toast(okMsg); return true; } catch (e) { if (!isAuth(e)) toast(isNet(e) ? 'Cần có mạng để sửa sơ đồ giường' : e.message, true); return false; } }
+
+// ---------- Tổng hợp ----------
+function summaryText() {
+  const t = S.settings.thr, mk = (v, f) => v === null || v === undefined ? '–' : vn(v) + (f === 'high' ? '↑' : f === 'low' ? '↓' : '');
+  const lines = sorted().filter(b => b.occupied).map(b => {
+    const r = C.lastReading(b) || {}, f = C.flags(r, t);
+    return `${f.any ? '⚠ ' : ''}${b.name}${b.patient.name ? ' ' + b.patient.name : ''}${b.patient.age ? ' (' + b.patient.age + 't)' : ''}: ` +
+      (r.t ? `${C.fmtT(r.t)} M ${mk(r.hr, f.hr)}, T° ${mk(r.temp, f.temp)}, HA ${r.sbp !== null && r.sbp !== undefined ? mk(r.sbp, f.sbp) + '/' + r.dbp : '–'}, NT ${C.urineStr(r, { short: true, mark: x => x + (f.urine === 'low' ? '↓' : '') }) || '–'}${r.note ? ', ' + r.note : ''}` : 'chưa đo');
+  });
+  return `DHST ${S.settings.unit} – ${new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}\n` + lines.join('\n');
+}
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) { }
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } ta.remove(); return ok;
+}
+function download(filename, data, type) {
+  const url = URL.createObjectURL(new Blob([data], { type })), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+const stamp = () => nowLocal().replace(/[-:]/g, '').replace('T', '_');
+
+// ---------- Đăng nhập ----------
+function showLock(msg) { $('lock').style.display = 'flex'; $('pinErr').textContent = msg || ''; $('pin').value = ''; setTimeout(() => $('pin').focus(), 50); }
+async function login(pin, remember) {
+  PIN = pin; $('pinBtn').disabled = true; $('pinErr').textContent = 'Đang kết nối…';
+  try {
+    await call('api_state').then(applyState);
+    if (remember) ls.set('dhst_pin', pin); else ls.set('dhst_pin', '');
+    $('lock').style.display = 'none'; $('pinErr').textContent = '';
+    flushQueue().catch(() => { });
+  } catch (e) {
+    const cache = ls.get('dhst_cache');
+    if (isNet(e) && remember && ls.get('dhst_pin') === pin && cache && cache.st) {
+      applyState(cache.st, true); online = false; lastSync = new Date(cache.at); renderSync();
+      $('lock').style.display = 'none'; $('pinErr').textContent = '';
+      toast('Đang mất mạng: hiển thị dữ liệu lúc ' + lastSync.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '. Số đo mới vẫn lưu trên máy và tự gửi khi có mạng.');
+    } else $('pinErr').textContent = isNet(e) ? 'Không kết nối được máy chủ. Kiểm tra mạng.' : e.message;
+  }
+  finally { $('pinBtn').disabled = false; }
+}
+
+// ---------- Sự kiện ----------
+$('lockForm').addEventListener('submit', e => { e.preventDefault(); login($('pin').value.trim(), $('pinRemember').checked); });
+$('bLock').onclick = () => { ls.set('dhst_pin', ''); ls.set('dhst_cache', null); PIN = ''; closeSheet(); showLock(''); };
+$('rooms').addEventListener('click', async e => {
+  const a = e.target.closest('[data-act]');
+  if (a) {
+    e.stopPropagation();
+    const id = a.dataset.id, room = a.dataset.room, act = a.dataset.act;
+    if (act === 'extra') bedOp('extra', { id }, 'Đã thêm giường phụ');
+    else if (act === 'rename') { const b = bedById(id); const v = await ask({ title: 'Đổi tên giường', input: b.name }); if (v) bedOp('rename', { id, name: v }); }
+    else if (act === 'del') { const b = bedById(id); if (await ask({ title: 'Xoá giường ' + b.name + '?', danger: true })) bedOp('delete', { id }); }
+    else if (act === 'addbed') {
+      const m = /(\d+)$/.exec(room); const rn = m ? m[1] : String(S.settings.rooms.indexOf(room) + 1);
+      let k = S.beds.filter(b => b.room === room).length + 1; while (S.beds.some(b => b.name === `G ${rn}.${k}`)) k++;
+      const v = await ask({ title: 'Thêm giường vào ' + room, input: `G ${rn}.${k}` }); if (v) bedOp('add', { room, name: v });
+    }
+    else if (act === 'renroom') { const v = await ask({ title: 'Đổi tên phòng', input: room }); if (v && v !== room) bedOp('renameRoom', { old: room, name: v }); }
+    else if (act === 'delroom') { if (await ask({ title: 'Xoá ' + room + ' và các giường trong phòng?', danger: true })) bedOp('deleteRoom', { name: room }); }
+    else if (act === 'addroom') { const v = await ask({ title: 'Tên phòng mới', input: 'Phòng ' + (S.settings.rooms.length + 1) }); if (v) bedOp('addRoom', { name: v }); }
+    return;
+  }
+  const c = e.target.closest('[data-open]'); if (c && !editMode) openBed(c.dataset.open);
+});
+$('rooms').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.open && !editMode) { e.preventDefault(); openBed(e.target.dataset.open); } });
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderBoard(); });
+$('q').oninput = renderBoard;
+$('bEdit').onclick = () => { editMode = !editMode; $('bEdit').setAttribute('aria-pressed', editMode); $('bEdit').textContent = editMode ? 'Xong sửa sơ đồ' : 'Sửa sơ đồ giường'; renderBoard(); };
+$('bRetry').onclick = sync;
+
+$('sClose').onclick = closeSheet;
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+$('sPrev').onclick = () => go(-1); $('sNext2').onclick = () => go(1); $('sSkip').onclick = () => go(1);
+$('sSave').onclick = () => { if (commit()) openBed(cur); };
+$('sSaveNext').onclick = () => { if (commit()) go(1, true); };
+$('sExtra').onclick = async () => { const base = bedById(cur), before = new Set(S.beds.map(b => b.id)); if (await bedOp('extra', { id: base.id })) { const nb = S.beds.find(b => !before.has(b.id)); if (nb) { openBed(nb.id); toast('Đã thêm giường phụ ' + nb.name); } } };
+$('sFree').onclick = async () => { const b = bedById(cur); if (await ask({ title: 'Trả giường ' + b.name + '?', msg: 'Các lần đo chuyển vào lưu trữ trên Google Sheet.', danger: true })) { const id = cur; closeSheet(); bedOp('free', { id }, 'Đã trả giường ' + b.name); } };
+$('sMove').onclick = async () => {
+  const b = bedById(cur), empties = sorted().filter(x => !x.occupied && x.id !== b.id);
+  if (!empties.length) { toast('Không còn giường trống. Thêm giường phụ trước.', true); return; }
+  const to = await ask({ title: 'Chuyển bệnh nhân ở ' + b.name + ' sang', options: empties.map(x => [x.id, x.name + ' (' + x.room + ')']) });
+  if (to && await bedOp('move', { from: b.id, to })) { openBed(to); toast('Đã chuyển sang ' + bedById(to).name); }
+};
+document.querySelector('.panel').addEventListener('click', e => { const s = e.target.closest('[data-st]'); if (s) stepVal(s.dataset.st, Number(s.dataset.d)); });
+['rHR', 'rTemp', 'rSBP', 'rDBP', 'rUml', 'rUh'].forEach(k => $(k).addEventListener('input', () => { $('rErr').textContent = ''; liveCheck(); }));
+$('rT').addEventListener('change', () => { setUrineHours(); liveCheck(); });
+$('hist').addEventListener('click', async e => { const d = e.target.closest('[data-delr]'); if (d && await ask({ title: 'Xoá lần đo này?', danger: true })) deleteReading(d.dataset.delr); });
+$('sheet').addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); if (commit()) go(1, true); } });
+$('tUndo').onclick = () => { if (!undoInfo) return; const u = undoInfo; undoInfo = null; deleteReading(u.rid).then(() => toast('Đã hoàn tác lần lưu vừa rồi')); };
+
+$('bCopy').onclick = async () => { if (!S.beds.some(b => b.occupied)) { toast('Chưa có giường nào có bệnh nhân', true); return; } toast(await copyText(summaryText()) ? 'Đã sao chép – dán vào Zalo hoặc Word' : 'Máy này không cho sao chép tự động', false); };
+$('bWord').onclick = () => {
+  if (!S.beds.some(b => b.occupied)) { toast('Chưa có giường nào có bệnh nhân', true); return; }
+  try { download(`Tong_hop_DHST_${stamp()}.docx`, C.summaryDocx(sorted(), { unit: S.settings.unit, thresholds: S.settings.thr, now: nowLocal() }), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); toast('Đã tạo file Word'); }
+  catch (e) { toast('Máy này không tải được file; dùng "Sao chép tổng hợp" hoặc bảng tổng hợp trên Google Sheet.', true); }
+};
+$('bSettings').onclick = () => {
+  $('cUnit').value = S.settings.unit; $('cInt').value = S.settings.intervalH;
+  $('cThr').innerHTML = THR_LABEL.map(([k, l]) => `<div><label class="lbl" for="t_${k}">${esc(l)}</label><input id="t_${k}" type="number" step="0.1" value="${esc(S.settings.thr[k])}"></div>`).join('');
+  $('cPin').value = $('cPinOld').value = ''; $('cSheet').href = S.sheetUrl || '#'; $('cSumLink').textContent = '';
+  $('mSet').classList.add('on');
+};
+$('cClose').onclick = async () => {
+  const thr = {}; THR_LABEL.forEach(([k]) => { const v = n($('t_' + k).value); if (v !== null) thr[k] = v; });
+  $('mSet').classList.remove('on');
+  try { await run('api_settings', { unit: $('cUnit').value.trim(), intervalH: n($('cInt').value), thr }); toast('Đã lưu cài đặt cho cả khoa'); } catch (e) { if (!isAuth(e)) toast('Chưa lưu được cài đặt: ' + e.message, true); }
+};
+$('cPinSave').onclick = async () => {
+  const old = $('cPinOld').value.trim(), nw = $('cPin').value.trim();
+  if (old !== PIN) { toast('PIN hiện tại không đúng', true); return; }
+  try { await call('api_changePin', nw); PIN = nw; if (ls.get('dhst_pin')) ls.set('dhst_pin', nw); toast('Đã đổi PIN. Các máy khác phải nhập PIN mới.'); }
+  catch (e) { toast(e.message, true); }
+};
+$('cRegen').onclick = async () => {
+  const r = n($('cRooms').value), k = n($('cBeds').value);
+  if (!await ask({ title: `Tạo lại sơ đồ ${r} phòng × ${k} giường?`, msg: 'Toàn bộ giường hiện tại bị thay; các lần đo chuyển vào lưu trữ trên Sheet.', danger: true })) return;
+  $('mSet').classList.remove('on'); bedOp('regen', { rooms: r, beds: k }, 'Đã tạo sơ đồ mới');
+};
+$('cSum').onclick = async () => { try { const url = await call('api_summary'); $('cSumLink').innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener">Mở bảng tổng hợp (trang TongHop)</a>`; } catch (e) { toast(e.message, true); } };
+$('cCsv').onclick = () => { try { download(`DHST_lan_do_${stamp()}.csv`, C.readingsCsv(sorted()), 'text/csv'); } catch (e) { toast('Máy này không tải được file; mở Google Sheet để tải.', true); } };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+
+tick(); renderBoard();
+setInterval(tick, 30000);
+setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 30000);
+if (PIN) login(PIN, true); else showLock('');
+}
+
+</script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });</script>
+</body>
+</html>
